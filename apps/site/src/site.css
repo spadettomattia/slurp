@@ -750,7 +750,6 @@
 
   /* The four pieces are as tall as the tallest: the card gives up its portrait ratio. */
   .site-showcase-card {
-    display: flex;
     width: 100%;
     min-height: 320px;
     aspect-ratio: auto;
