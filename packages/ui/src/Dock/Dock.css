@@ -32,13 +32,20 @@
   }
 
   .slurp-dock {
+    /* One distance: from the bar's edge (its border included) to the pieces, and between one piece and the next. */
+    --slurp-dock-gap: var(--slurp-space-2);
+    --slurp-dock-piece: 48px;
     --slurp-crumb-mix: 3%;
     box-sizing: border-box;
     width: 100%;
     max-width: 720px;
-    padding: var(--slurp-space-2);
+    padding: calc(var(--slurp-dock-gap) - 1px);
     border: 1px solid var(--slurp-line);
-    border-radius: var(--slurp-radius-dock);
+    /* Concentric with the pieces, also when the bar is made smaller and its panel is open. */
+    border-radius: min(
+      var(--slurp-radius-dock),
+      calc(var(--slurp-dock-gap) + var(--slurp-dock-piece) / 2)
+    );
     background: color-mix(in oklab, var(--slurp-fg) 9%, var(--slurp-surface-dock));
     box-shadow: var(--slurp-shadow-float);
     color: var(--slurp-fg);
@@ -97,14 +104,14 @@
   .slurp-dock-row {
     display: flex;
     align-items: center;
-    gap: var(--slurp-space-2);
+    gap: var(--slurp-dock-gap);
   }
 
-  /* The cut between two pieces is space-2 wide measured across the 20° slant (space-2 / cos 20°). */
+  /* The cut between two pieces is as wide as the gap, measured across the 20° slant (gap / cos 20°). */
   .slurp-dock-crumbs {
     display: flex;
     align-items: center;
-    gap: calc(var(--slurp-space-2) / 0.9397);
+    gap: calc(var(--slurp-dock-gap) / 0.9397);
     min-width: 0;
     margin: 0;
     padding: 0;
@@ -136,7 +143,7 @@
     justify-content: center;
     gap: 6px;
     min-width: 0;
-    min-height: 48px;
+    min-height: var(--slurp-dock-piece, 48px);
     padding: 0 var(--slurp-space-5);
     border: 0;
     border-radius: 14px;
@@ -153,7 +160,6 @@
   }
 
   .slurp-crumb[data-right='round'] {
-    padding-inline-end: var(--slurp-space-6);
     border-start-end-radius: 999px;
     border-end-end-radius: 999px;
   }
@@ -229,7 +235,7 @@
     align-items: center;
     gap: var(--slurp-space-2);
     min-width: 0;
-    min-height: 48px;
+    min-height: var(--slurp-dock-piece);
     padding: 0 var(--slurp-space-3);
     border-radius: var(--slurp-radius-full);
     color: var(--slurp-muted);
@@ -292,12 +298,12 @@
     cursor: default;
   }
 
-  /* Round 48px actions, always at the right end; accent-filled while their panel is open. */
+  /* Round actions, as tall as the crumbs, always at the right end; accent-filled while their panel is open. */
   .slurp-dock-actions {
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: var(--slurp-space-2);
+    gap: var(--slurp-dock-gap);
     margin-inline-start: auto;
   }
 
@@ -306,8 +312,8 @@
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    width: 48px;
-    height: 48px;
+    width: var(--slurp-dock-piece);
+    height: var(--slurp-dock-piece);
     border: 0;
     border-radius: var(--slurp-radius-full);
     background: var(--slurp-surface-2);
@@ -406,10 +412,6 @@
       padding: 0 var(--slurp-space-4);
     }
 
-    .slurp-crumb[data-right='round'] {
-      padding-inline-end: var(--slurp-space-5);
-    }
-
     .slurp-crumb-back {
       min-width: 52px;
       padding: 0 var(--slurp-space-4) 0 var(--slurp-space-3);
@@ -447,8 +449,8 @@
       padding-inline-end: var(--slurp-space-3);
     }
 
-    .slurp-crumb[data-current][data-right='round'] {
-      padding-inline-end: var(--slurp-space-4);
+    .slurp-crumb[data-current][data-left='slant'] {
+      padding-inline-end: var(--slurp-space-3);
     }
   }
 

@@ -68,8 +68,11 @@
   }
 
   .slurp-code-bar:has(.slurp-code-filename:empty) + .slurp-code-pre {
-    padding-top: var(--slurp-space-4);
-    padding-inline-end: 56px;
+    /* One line of code is as tall as the copy button and its margins (44px + space-1 twice), so both are centred. */
+    padding-block: calc((44px + 2 * var(--slurp-space-1) - 1.65 * 14px) / 2);
+    /* The button's column stays outside the scrolling area: a long line never runs under it. */
+    margin-inline-end: calc(44px + 2 * var(--slurp-space-1));
+    padding-inline-end: 0;
   }
 
   .slurp-code-pre:focus-visible {

@@ -73,7 +73,7 @@
 
   .slurp-radio-group[data-appearance='rows'] > .slurp-radio-group-legend {
     margin-bottom: 6px;
-    padding: 0 4px;
+    padding: 0;
     color: var(--slurp-muted);
     font: var(--slurp-font-eyebrow);
     letter-spacing: var(--slurp-font-eyebrow-tracking);

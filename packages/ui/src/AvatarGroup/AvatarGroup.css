@@ -1,4 +1,4 @@
-/* AvatarGroup: avatars overlap by a quarter of their width; each wears a ring in the page colour to read as separate. */
+/* AvatarGroup: avatars overlap by a sixth of their width, short of the initials; each wears a ring in the page colour to read as separate. */
 @layer slurp.components {
   .slurp-avatargroup {
     --slurp-avatar-gap: 44px;
@@ -18,8 +18,13 @@
     box-shadow: 0 0 0 2px var(--slurp-bg);
   }
 
+  /* accent-soft lets the ground through: here it would show the avatar beneath. */
+  .slurp-avatargroup > .slurp-avatar {
+    background: linear-gradient(var(--slurp-accent-soft), var(--slurp-accent-soft)) var(--slurp-bg);
+  }
+
   .slurp-avatargroup > * + * {
-    margin-inline-start: calc(var(--slurp-avatar-gap) * -0.25);
+    margin-inline-start: calc(var(--slurp-avatar-gap) * -0.16);
   }
 
   .slurp-avatargroup-more {

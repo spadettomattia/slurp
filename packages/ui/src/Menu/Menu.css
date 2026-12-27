@@ -12,7 +12,7 @@
   }
 
   .slurp-menu-group-label {
-    padding: var(--slurp-space-2) var(--slurp-space-3) var(--slurp-space-1);
+    padding: var(--slurp-space-2) var(--slurp-space-2) var(--slurp-space-1);
     color: var(--slurp-muted);
     font: var(--slurp-font-caption);
     letter-spacing: var(--slurp-font-caption-tracking);

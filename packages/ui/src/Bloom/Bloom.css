@@ -141,6 +141,11 @@
     background: var(--slurp-accent-soft);
   }
 
+  /* Open, a trigger with text is the panel's heading: a filled pill would sit against the panel's edge. */
+  .slurp-bloom[data-phase='open']:not([data-icon]) .slurp-bloom-trigger:hover {
+    background: transparent;
+  }
+
   /* Closed, the surface clips what sticks out: the ring goes inside. */
   .slurp-bloom-trigger:focus-visible {
     outline: 2px solid var(--slurp-focus);
@@ -190,7 +195,8 @@
     gap: 10px;
     width: 100%;
     min-height: 44px;
-    padding: 0 var(--slurp-space-3);
+    /* With the panel's own space-2, the labels start where the trigger's text does. */
+    padding: 0 var(--slurp-space-2);
     border: 0;
     border-radius: var(--slurp-radius-sm);
     background: transparent;

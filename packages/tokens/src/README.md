@@ -64,6 +64,8 @@ Slurp is a content-agnostic design system for interfaces that guide people throu
 ## Space, radius, depth
 
 - Spacing `space-1`–`space-10`; `space-48` bottom padding wherever the Dock shows.
+- **One distance inside a bar.** Where pieces sit in a frame (Dock, Segmented, Tabs, a button in a field) the distance from the frame's outer edge to the pieces, border included, equals the gap between the pieces, on every side. The frame's radius is the piece's radius plus that distance. In the Dock both follow `--slurp-dock-gap` and `--slurp-dock-piece`.
+- **One left edge in a control that opens.** The rows of the panel start where the text of the closed control does.
 - Radii grow with the container: `radius-sm` 16 → `md` 22 → `lg` 26 → `dock` 32 → `card` 34 → `tile` 36 → `panel` 40; controls `radius-full`.
 - One shadow, `shadow-float`. Ambient blobs at `blob-opacity-light` / `blob-opacity-dark`.
 

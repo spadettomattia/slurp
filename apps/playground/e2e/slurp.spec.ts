@@ -293,3 +293,28 @@ test('filters in the Dock panel narrow the list; nothing found offers one way ou
   await page.getByRole('main').getByRole('button', { name: 'Azzera filtri' }).click();
   await expect(page.getByRole('main').getByRole('button', { name: /Laptop/ })).toHaveCount(6);
 });
+
+test('the Dock keeps one distance: from its edge to the pieces and between the pieces', async ({
+  page,
+}) => {
+  await tile(page, 'Audio').click();
+  await expect(crumb(page, 'Audio')).toBeVisible();
+  await expectClean(page);
+  const d = await page.evaluate(() => {
+    const bar = document.querySelector('.slurp-dock')?.getBoundingClientRect();
+    const pieces = [...document.querySelectorAll('.slurp-dock .slurp-crumb')].map((e) =>
+      e.getBoundingClientRect(),
+    );
+    const [first, second] = pieces;
+    if (!bar || !first || !second) return null;
+    return {
+      left: first.left - bar.left,
+      top: first.top - bar.top,
+      bottom: bar.bottom - first.bottom,
+      // Measured across the 20° slant, as the eye sees it.
+      cut: (second.left - first.right) * Math.cos((20 * Math.PI) / 180),
+    };
+  });
+  expect(d).not.toBeNull();
+  for (const side of [d?.left, d?.top, d?.bottom]) expect(side).toBeCloseTo(d?.cut ?? 0, 0);
+});

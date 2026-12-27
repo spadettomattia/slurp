@@ -124,7 +124,8 @@
     align-items: center;
     gap: var(--slurp-space-2);
     min-height: 44px;
-    padding: var(--slurp-space-1) var(--slurp-space-3);
+    /* With the list's own space-2, the options start where the typed text does. */
+    padding: var(--slurp-space-1) var(--slurp-space-2);
     border-radius: var(--slurp-radius-sm);
     cursor: pointer;
   }

@@ -5,7 +5,8 @@
     align-items: center;
     gap: var(--slurp-space-2);
     min-height: 48px;
-    padding: 0 var(--slurp-space-1) 0 var(--slurp-space-4);
+    /* The clear button (44px in 48px) is as far from the end as from the top: 2px, the border included. */
+    padding: 0 1px 0 var(--slurp-space-4);
     border: 1px solid var(--slurp-border-control);
     border-radius: var(--slurp-radius-full);
     background: var(--slurp-surface-2);

@@ -4,7 +4,8 @@
     box-sizing: border-box;
     display: inline-flex;
     gap: var(--slurp-space-1);
-    padding: var(--slurp-space-1);
+    /* With the 1px border, the edge is as far from the options as they are from each other. */
+    padding: calc(var(--slurp-space-1) - 1px);
     border: 1px solid var(--slurp-border-control);
     border-radius: var(--slurp-radius-full);
     background: var(--slurp-surface-2);
