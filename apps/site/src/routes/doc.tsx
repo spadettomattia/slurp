@@ -1,5 +1,6 @@
 import { MDXProvider } from '@mdx-js/react';
 import {
+  Blobs,
   Contents,
   Dock,
   Flow,
@@ -266,12 +267,16 @@ export default function DocLayout() {
       />
       <meta property="og:description" content={pageDescription} />
       <meta property="og:image" content={SHARE_IMAGE} />
-      <meta property="og:image:width" content="800" />
-      <meta property="og:image:height" content="420" />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
       <meta property="og:image:alt" content="Slurp UI" />
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:image" content={SHARE_IMAGE} />
       <SkipLink />
+      {/* The ambient glow: fixed behind every page, stronger on the home (see site.css). */}
+      <div className="site-ambient" data-home={level === 'home' || undefined} aria-hidden="true">
+        <Blobs count={level === 'home' ? 3 : 2} />
+      </div>
       <header className="site-header">
         <div className="site-header-inner">
           <Brand />

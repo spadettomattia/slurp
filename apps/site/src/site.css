@@ -28,6 +28,32 @@
     scroll-padding-top: calc(var(--site-header) + var(--slurp-space-4));
   }
 
+  /*
+   * The glow behind every page (the share image's background): the library's Blobs in a fixed, click-through layer under
+   * the content. Quiet where people read, stronger on the home. Blobs drift with transform only and stop with reduced
+   * motion.
+   */
+  .site-ambient {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: clip;
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  .site-ambient[data-home] {
+    opacity: 1;
+  }
+
+  .site-header,
+  .site-shell,
+  .site-home,
+  .site-footer {
+    position: relative;
+    z-index: 1;
+  }
+
   .site-header {
     position: fixed;
     inset-block-start: 0;
@@ -55,7 +81,7 @@
 
   /*
    * The Dock: in the header it is as tall as its neighbours (48px, like the repository and Settings): the pieces
-   * are 40px inside a 3px frame. Its panel opens below it, over the page.
+   * are 40px, 4px from the edge and from each other. Its panel opens below it, over the page.
    */
   .site-header-dock {
     position: relative;
@@ -75,21 +101,12 @@
   }
 
   .site-header-dock .slurp-dock {
-    padding: 3px;
-  }
-
-  .site-header-dock .slurp-crumb,
-  .site-header-dock .slurp-dock-search {
-    min-height: 40px;
+    --slurp-dock-gap: var(--slurp-space-1);
+    --slurp-dock-piece: 40px;
   }
 
   .site-header-dock .slurp-crumb-back {
     min-width: 56px;
-  }
-
-  .site-header-dock .slurp-dock-action {
-    width: 40px;
-    height: 40px;
   }
 
   /* Before the page hydrates on a phone the header still holds the prerendered Dock: keep it out of sight. */
@@ -158,6 +175,17 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     gap: var(--slurp-space-8) calc(var(--slurp-space-10) * 2);
     align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .site-faq {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* On its own surface, like Settings beside it: it floats over coloured bands too. */
+  .site-github {
+    background: var(--slurp-surface-dock);
   }
 
   /*
@@ -664,40 +692,32 @@
   }
 }
 
-/* Home: hero and live showcase, the signature transition, the entry grid. */
+/* Home: the coloured opening with a live site in it, the mosaic, the story, the features, the dark band, the last invitation. */
 @layer site {
+  /* The bands run edge to edge: the clip is here, on the full width, not on the centred column. */
   .site-home {
     display: block;
+    overflow-x: clip;
   }
 
   .site-home:focus {
     outline: none;
   }
 
-  /* One rhythm between the sections of the home (64px), not a screen of air. */
   .site-landing {
-    --site-gap: calc(var(--slurp-space-8) * 2);
+    --site-gap: clamp(72px, 10vw, 136px);
+    --site-edge: var(--slurp-space-6);
+    /* How far the live site rises into the opening. */
+    --site-overlap: 260px;
     box-sizing: border-box;
+    /* The same edges as the header and the footer. */
     max-width: var(--site-max);
     margin: 0 auto;
-    /* Clear of the fixed header. */
-    padding: calc(var(--site-header) + var(--slurp-space-8)) var(--slurp-space-6) 0;
+    padding: 0 var(--site-edge);
   }
 
-  /* Text first, then the live panel across the full width (tailwindcss.com's hero). */
-  .site-hero-grid {
-    display: grid;
-    gap: var(--slurp-space-8);
-    padding-block: var(--slurp-space-6) 0;
-  }
-
-  /* Headline and lead: at most 680px, lines balanced for headings and without a lone last word for text. */
-  .site-hero-text > * {
-    max-width: 680px;
-  }
-
-  .site-hero-text > h1 {
-    max-width: 960px;
+  .site-bleed {
+    margin-inline: calc(50% - 50vw);
   }
 
   h1,
@@ -711,67 +731,347 @@
     text-wrap: pretty;
   }
 
-  .site-hero-text h1:focus {
+  /*
+   * A coloured band: the accent, with the library's cells drawn large and still behind the words. Everything on it is
+   * dark on the accent, in both themes (it keeps the light theme's neutrals), focus ring included.
+   */
+  .site-band {
+    --slurp-focus: var(--slurp-on-accent);
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    border-radius: var(--slurp-radius-dock);
+    background: var(--slurp-accent);
+    color: var(--slurp-on-accent);
+  }
+
+  .site-band-back {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    height: auto;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .site-band-back .slurp-stage-cells {
+    --slurp-cells-back: color-mix(in oklab, var(--slurp-accent) 90%, white);
+    --slurp-cells-group: color-mix(in oklab, var(--slurp-accent) 80%, white);
+  }
+
+  .site-band-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--slurp-space-6);
+    padding: var(--slurp-space-10) var(--site-edge);
+    text-align: center;
+  }
+
+  .site-opening {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+
+  /* Clear of the fixed header above and, below, room for the live site that rises into the band. */
+  .site-opening > .site-band-content {
+    gap: var(--slurp-space-5);
+    padding-top: calc(var(--site-header) + clamp(24px, 3.5vh, 72px));
+    padding-bottom: calc(var(--site-overlap) + var(--slurp-space-8));
+  }
+
+  .site-hero-eyebrow,
+  .site-hero-lead,
+  .site-hero-title,
+  .site-closing-title {
+    margin: 0;
+  }
+
+  .site-hero-eyebrow {
+    font: var(--slurp-font-label);
+    letter-spacing: var(--slurp-font-label-tracking);
+  }
+
+  .site-hero-lead {
+    max-width: 680px;
+    text-wrap: balance;
+    font: var(--slurp-font-body-l);
+    letter-spacing: var(--slurp-font-body-l-tracking);
+  }
+
+  .site-hero-actions {
+    justify-content: center;
+  }
+
+  /*
+   * The sentence of the page is larger than the type scale goes (its top is 52px): the one size of the site that is not
+   * a token.
+   */
+  .site-hero-title {
+    font: 600 clamp(2.625rem, min(7vw, 10vh), 6.25rem) / 1.08 var(--slurp-font-family-display);
+    letter-spacing: -0.04em;
+  }
+
+  .site-hero-title:focus {
     outline: none;
   }
 
-  .site-install {
-    display: inline-flex;
+  .site-hero-sentence,
+  .site-hero-line {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--slurp-space-2);
-    align-self: flex-start;
-    padding: var(--slurp-space-1) var(--slurp-space-1) var(--slurp-space-1) var(--slurp-space-5);
-    border-radius: var(--slurp-radius-full);
-    background: var(--slurp-surface-2);
-    font-family: var(--slurp-font-family-mono);
-    font-size: 14px;
+    justify-content: center;
+    gap: 0.14em 0.22em;
   }
 
-  /* The framed panel the demos sit in: the same tinted stage as the demos of the documentation. */
+  /* The words in the crumbs sit on the line of the words outside. */
+  .site-hero-line {
+    align-items: baseline;
+  }
+
+  .site-hero-sentence {
+    flex-direction: column;
+  }
+
+  /* The two crumbs: what you touch is white, what it becomes is dark. Each keeps the width of its longest word. */
+  .site-swap {
+    display: inline-grid;
+    overflow: clip;
+    padding: 0.1em 0.36em 0.16em;
+    border-radius: var(--slurp-radius-full);
+    background: var(--slurp-surface-2);
+    color: var(--slurp-fg);
+    white-space: nowrap;
+  }
+
+  .site-swap[data-end='to'] {
+    background: var(--slurp-on-accent);
+    color: var(--slurp-surface-2);
+  }
+
+  .site-swap > span {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(70%);
+  }
+
+  .site-swap > [data-state] {
+    transition:
+      transform var(--slurp-duration-surface) var(--slurp-ease-settle),
+      opacity var(--slurp-duration-base);
+  }
+
+  .site-swap > [data-state='on'] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .site-swap > [data-state='out'] {
+    transform: translateY(-70%);
+  }
+
+  /* What it becomes answers a moment after what you touch. */
+  .site-swap[data-end='to'] > [data-state] {
+    transition-delay: 90ms;
+  }
+
+  /* The live site, risen into the band; its words come after it. */
+  .site-live {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--slurp-space-8);
+    margin-top: calc(-1 * var(--site-overlap));
+  }
+
+  .site-live-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: var(--slurp-space-3) var(--slurp-space-10);
+    align-items: start;
+    padding-inline: var(--slurp-space-6);
+  }
+
+  .site-install {
+    border-radius: var(--slurp-radius-full);
+    text-align: start;
+  }
+
+  /* The window of the sample site: opaque, as it sits on two grounds. */
   .site-panel {
-    padding: var(--slurp-space-6);
-    border-radius: var(--slurp-radius-lg);
+    border-radius: var(--slurp-radius-dock);
+    background: var(--slurp-bg);
+    box-shadow: var(--slurp-shadow-float);
+    scroll-margin-top: calc(var(--site-header) + var(--slurp-space-2));
+  }
+
+  .site-panel:focus {
+    outline: none;
+  }
+
+  .site-panel h3:focus {
+    outline: none;
+  }
+
+  .site-sample-frame {
+    padding: var(--slurp-space-5);
+    border-radius: inherit;
     background: color-mix(in oklab, var(--slurp-accent) 8%, transparent);
   }
 
-  /* The collage fills the width: four columns on wide screens, two, then one. */
-  .site-showcase {
+  .site-sample-frame .slurp-bento {
+    grid-auto-rows: 190px;
+  }
+
+  .site-sample-frame .slurp-dock-wrap,
+  .site-merge .slurp-dock-wrap {
+    padding: 0;
+  }
+
+  .site-sample-frame .slurp-dock,
+  .site-merge .slurp-dock {
+    max-width: none;
+  }
+
+  /* The Dock follows the window while it scrolls by, so the crumb is always there to merge into. */
+  .site-sample-dock {
+    position: sticky;
+    bottom: var(--slurp-space-5);
+    z-index: 2;
+    margin-top: var(--slurp-space-5);
+  }
+
+  .site-sample {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--slurp-space-5);
+  }
+
+  /* The pieces of a panel fill its width in equal columns, each as tall as the tallest. */
+  .site-pieces {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
     gap: var(--slurp-space-4);
     align-items: stretch;
   }
 
-  @media (max-width: 1100px) {
-    .site-showcase {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  /* The four pieces are as tall as the tallest: the card gives up its portrait ratio. */
-  .site-showcase-card {
-    width: 100%;
-    min-height: 320px;
+  /* The card gives up its portrait ratio so it is as tall as its neighbours. */
+  .site-piece-card {
+    min-height: 300px;
     aspect-ratio: auto;
     align-self: stretch;
   }
 
-  .site-showcase-piece {
+  /* The stage is taller here than its default, so the product shows whole. */
+  .site-sample-detail .slurp-stage {
+    height: 320px;
+  }
+
+  .site-stage-art {
+    width: auto;
+    height: 270px;
+  }
+
+  .site-sample-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: var(--slurp-space-6);
+    align-items: stretch;
+  }
+
+  /* The mosaic: cells that touch like those of Card and Tile (6px), in one shape with the band's corners. */
+  .site-mosaic {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: minmax(176px, auto);
+    gap: 6px;
+  }
+
+  .site-mosaic-count,
+  .site-mosaic-cell {
+    box-sizing: border-box;
+    min-width: 0;
+    border-radius: var(--slurp-radius-dock);
+  }
+
+  .site-mosaic-count {
+    --slurp-focus: var(--slurp-on-accent);
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    grid-column: span 2;
+    grid-row: span 2;
+    align-items: flex-start;
+    padding: var(--slurp-space-6);
+    background: var(--slurp-accent);
+    color: var(--slurp-on-accent);
+  }
+
+  .site-mosaic-count > h2 {
+    margin: 0;
+    font: var(--slurp-font-title-l);
+    letter-spacing: var(--slurp-font-title-l-tracking);
+  }
+
+  .site-mosaic-count > h2 > span {
+    display: block;
+    /* The figure's own side space, so that it starts where the words do. */
+    margin-inline-start: -0.05em;
+    font: 600 clamp(5rem, 11vw, 9.5rem) / 0.95 var(--slurp-font-family-display);
+    letter-spacing: -0.05em;
+  }
+
+  .site-mosaic-count > p {
+    margin: var(--slurp-space-1) 0 auto;
+    padding-bottom: var(--slurp-space-5);
+  }
+
+  .site-mosaic-cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--slurp-space-3);
     padding: var(--slurp-space-5);
+    background: color-mix(in oklab, var(--slurp-accent) 22%, var(--slurp-surface-2));
   }
 
-  .site-showcase-avatar {
-    position: relative;
-    display: inline-flex;
+  .site-mosaic-cell[data-span='2'] {
+    grid-column: span 2;
   }
 
-  .site-showcase-avatar .slurp-count {
-    position: absolute;
-    top: -6px;
-    right: -10px;
+  .site-mosaic-cell[data-span='3'] {
+    grid-column: span 3;
+  }
+
+  .site-mosaic-name {
+    align-self: flex-start;
+    color: var(--slurp-fg);
+    font: var(--slurp-font-label);
+    letter-spacing: var(--slurp-font-label-tracking);
+    text-underline-offset: 3px;
+  }
+
+  .site-mosaic-name:not(:hover) {
+    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  }
+
+  .site-mosaic-name:focus-visible {
+    outline: 2px solid var(--slurp-focus);
+    outline-offset: 2px;
+    border-radius: var(--slurp-radius-sm);
+  }
+
+  .site-mosaic-demo {
+    display: grid;
+    flex: 1;
+    align-content: center;
+    justify-items: start;
+    min-width: 0;
+  }
+
+  .site-mosaic-cell:is([data-name='Steps'], [data-name='Range'], [data-name='NumberField'])
+    > .site-mosaic-demo {
+    justify-items: stretch;
   }
 
   /* Every section of the home: the same head (title and line), then the content across the full width. */
@@ -781,38 +1081,266 @@
 
   .site-section-head {
     max-width: 720px;
-    margin-bottom: var(--slurp-space-6);
+    margin-bottom: var(--slurp-space-8);
   }
 
   /* A moment of its own: the words light up while it scrolls through the screen. */
-  .site-tagline {
+  .site-tagline-head {
     max-width: 1100px;
-    margin-top: var(--site-gap);
-    padding-block: var(--slurp-space-8);
   }
 
-  .site-benefits {
+  /* The highlighted end of a title: a crumb behind the words. */
+  .site-mark {
+    padding: 0.02em 0.28em 0.06em;
+    border-radius: var(--slurp-radius-full);
+    background: var(--slurp-accent-soft);
+    color: var(--slurp-accent-ink);
+    box-decoration-break: clone;
+  }
+
+  /* The story: the steps pass, the screen stays. */
+  .site-story-head {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: var(--slurp-space-4);
+    max-width: 820px;
+  }
+
+  .site-story {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: var(--slurp-space-10);
+  }
+
+  .site-story-steps {
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .site-benefit {
+  .site-story-steps > li {
     display: flex;
     flex-direction: column;
-    gap: var(--slurp-space-2);
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--slurp-space-4);
+    min-height: 78vh;
+  }
+
+  /* The step being told has its number filled and its title in full colour; the others keep a readable muted one. */
+  .site-story-steps h3 {
+    color: var(--slurp-muted);
+    transition: color var(--slurp-duration-move);
+  }
+
+  .site-story-steps > [data-active] h3 {
+    color: var(--slurp-fg);
+  }
+
+  .site-story-number {
+    display: inline-grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 34%;
+    background: var(--slurp-accent-soft);
+    color: var(--slurp-accent-ink);
+    font: var(--slurp-font-title-s);
+    transition:
+      background-color var(--slurp-duration-move),
+      color var(--slurp-duration-move);
+  }
+
+  .site-story-steps > [data-active] .site-story-number {
+    background: var(--slurp-accent);
+    color: var(--slurp-on-accent);
+  }
+
+  .site-story-stage {
+    position: sticky;
+    top: calc(
+      (
+          100vh - min(600px, 100vh - var(--site-header) - 2 * var(--slurp-space-6)) +
+            var(--site-header)
+        ) /
+        2
+    );
+    display: grid;
+    align-self: start;
+    height: min(600px, 100vh - var(--site-header) - 2 * var(--slurp-space-6));
+    border-radius: var(--slurp-radius-dock);
+    background: color-mix(in oklab, var(--slurp-accent) 24%, var(--slurp-surface-2));
+  }
+
+  .site-story-stage > .site-story-screen {
+    grid-area: 1 / 1;
+    border-radius: inherit;
+    min-height: 0;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity var(--slurp-duration-quick),
+      transform 0s var(--slurp-duration-quick),
+      visibility 0s var(--slurp-duration-quick);
+  }
+
+  .site-story-stage > .site-story-screen[data-active] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity var(--slurp-duration-move) var(--slurp-duration-press),
+      transform var(--slurp-duration-surface) var(--slurp-ease-settle) var(--slurp-duration-press),
+      visibility 0s;
+  }
+
+  .site-merge,
+  .site-merge-picture {
+    display: flex;
+    flex-direction: column;
     height: 100%;
     box-sizing: border-box;
+  }
+
+  .site-merge {
+    position: relative;
     padding: var(--slurp-space-5);
+  }
+
+  .site-merge-picture {
+    gap: var(--slurp-space-5);
+    justify-content: space-between;
+  }
+
+  .site-merge .slurp-bento {
+    flex: 1;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: minmax(150px, 1fr);
+    padding-top: 52px;
+  }
+
+  .site-merge .slurp-bento > :first-child {
+    grid-row: auto;
+  }
+
+  .site-merge .slurp-bento > * {
+    grid-column: span var(--slurp-bento-cols);
+  }
+
+  .site-merge .slurp-bento[data-hidden] {
+    visibility: hidden;
+  }
+
+  .site-merge-pause {
+    position: absolute;
+    top: var(--slurp-space-3);
+    inset-inline-end: var(--slurp-space-5);
+  }
+
+  .site-grow,
+  .site-tint {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--slurp-space-5);
+    height: 100%;
+    padding: var(--slurp-space-10);
+    border-radius: inherit;
+  }
+
+  /* A sheet of paper with its menu: the room below is where the button grows. */
+  .site-grow {
+    justify-content: center;
+  }
+
+  .site-paper {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--slurp-space-5);
+    min-height: 380px;
+    box-sizing: border-box;
+    padding: var(--slurp-space-6);
+    border-radius: var(--slurp-radius-lg);
+    background: var(--slurp-bg);
+  }
+
+  .site-weight {
+    display: grid;
+    gap: var(--slurp-space-1);
+  }
+
+  .site-tint {
+    justify-content: center;
+    background: color-mix(in oklab, var(--slurp-accent) 24%, var(--slurp-surface-2));
+  }
+
+  /* What you get: uneven coloured cells, each with something to try. */
+  .site-features {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--slurp-space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-features > li {
+    grid-column: span 5;
+  }
+
+  .site-features > li:nth-child(4n + 2),
+  .site-features > li:nth-child(4n + 3) {
+    grid-column: span 7;
+  }
+
+  .site-feature {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--slurp-space-8);
+    height: 100%;
+    padding: var(--slurp-space-8);
+    border-radius: var(--slurp-radius-dock);
+    background: color-mix(in oklab, var(--slurp-accent) 22%, var(--slurp-surface-2));
+  }
+
+  .site-spoken {
+    display: grid;
+    gap: var(--slurp-space-3);
+  }
+
+  .site-themes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: clip;
+    border-radius: var(--slurp-radius-md);
+  }
+
+  .site-theme {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--slurp-space-4);
+    padding: var(--slurp-space-5);
+    background: var(--slurp-bg);
+    color: var(--slurp-fg);
+  }
+
+  /* The dark band: the same dark in both themes, tinted so that it stands out from the dark page too. */
+  .site-dark {
+    padding: var(--site-gap)
+      max(var(--site-edge), calc(50vw - var(--site-max) / 2 + var(--site-edge)));
+    border-radius: var(--slurp-radius-dock);
+    background: color-mix(in oklab, var(--slurp-accent) 16%, var(--slurp-bg));
+    color: var(--slurp-fg);
   }
 
   .site-how {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: var(--slurp-space-5);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: var(--slurp-space-6);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -821,42 +1349,176 @@
   .site-how-step {
     display: flex;
     flex-direction: column;
-    gap: var(--slurp-space-3);
+    gap: var(--slurp-space-4);
     min-width: 0;
   }
 
   .site-how-number {
-    display: inline-grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: var(--slurp-radius-full);
-    background: var(--slurp-accent-soft);
-    color: var(--slurp-accent-ink);
-    font: var(--slurp-font-label);
+    color: var(--slurp-accent);
+    font: 600 clamp(3.5rem, 7vw, 6rem) / 1 var(--slurp-font-family-display);
+    letter-spacing: -0.04em;
     font-variant-numeric: tabular-nums;
   }
 
-  /* The last invitation: one Surface, the words at the left and the buttons at the right. */
-  .site-final {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--slurp-space-5) var(--slurp-space-8);
-    padding: var(--slurp-space-8);
-    margin-bottom: var(--site-gap);
+  /* The last invitation: the colour of the opening again. */
+  .site-closing {
+    margin-block: var(--site-gap);
+  }
+
+  .site-closing > .site-band-content {
+    padding-block: clamp(56px, 8vw, 112px);
+  }
+
+  .site-closing-title {
+    max-width: 14em;
+    font: 600 clamp(2.25rem, 5.4vw, 4.5rem) / 1.05 var(--slurp-font-family-display);
+    letter-spacing: -0.035em;
+  }
+
+  @media (max-width: 1000px) {
+    .site-story {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: var(--slurp-space-8);
+    }
+
+    .site-story-steps {
+      display: grid;
+      gap: var(--slurp-space-10);
+    }
+
+    .site-story-steps > li {
+      min-height: 0;
+    }
+
+    .site-story-steps > li > .site-story-screen {
+      width: 100%;
+      min-height: 380px;
+      margin-top: var(--slurp-space-2);
+      border-radius: var(--slurp-radius-dock);
+      background: color-mix(in oklab, var(--slurp-accent) 24%, var(--slurp-surface-2));
+    }
+
+    .site-features > li:nth-child(n) {
+      grid-column: 1 / -1;
+    }
+
+    .site-mosaic {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    /* Four columns: the last two cells share the row. */
+    .site-mosaic-cell:nth-last-child(-n + 2) {
+      grid-column: span 2;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .site-sample-detail,
+    .site-live-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .site-live-head {
+      padding-inline: 0;
+    }
+
+    .site-landing {
+      --site-overlap: 160px;
+    }
+
+    /*
+     * The page has its own Dock at the bottom here: the sample's goes to the top of its window and stays under the
+     * header, so its crumb is in view when a choice merges into it.
+     */
+    .site-sample-frame {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .site-sample-dock {
+      top: calc(var(--site-header) + var(--slurp-space-1));
+      bottom: auto;
+      order: -1;
+      margin: 0 0 var(--slurp-space-3);
+    }
   }
 
   @media (max-width: 640px) {
-    /* The top stays clear of the fixed brand pill, as on wider screens. */
     .site-landing {
-      --site-gap: var(--slurp-space-10);
-      padding: calc(var(--site-header) + var(--slurp-space-6)) var(--slurp-space-4) 0;
+      --site-edge: var(--slurp-space-4);
     }
 
-    .site-showcase {
-      grid-template-columns: minmax(0, 1fr);
+    .site-mosaic {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: minmax(148px, auto);
+    }
+
+    .site-mosaic-cell {
+      padding: var(--slurp-space-4);
+    }
+
+    .site-mosaic-cell:is([data-span='3'], [data-name='Chip']) {
+      grid-column: span 2;
+    }
+
+    .site-mosaic-cell:nth-last-child(-n + 2) {
+      grid-column: span 1;
+    }
+
+    .site-sample-frame,
+    .site-merge {
+      padding: var(--slurp-space-3);
+    }
+
+    .site-sample-frame .slurp-bento {
+      grid-auto-rows: 180px;
+    }
+
+    .site-grow,
+    .site-tint,
+    .site-feature {
+      padding: var(--slurp-space-5);
+    }
+
+    .site-merge .slurp-bento {
+      grid-auto-rows: minmax(110px, 1fr);
+    }
+
+    .site-theme {
+      padding: var(--slurp-space-4);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-swap > [data-state],
+    .site-story-stage > .site-story-screen,
+    .site-story-stage > .site-story-screen[data-active] {
+      transform: none;
+      transition: none;
+    }
+
+    .site-swap > :not([data-state='on']) {
+      visibility: hidden;
+    }
+  }
+
+  /* The opening comes in once, when the page loads: the words, then the live site. */
+  @media (prefers-reduced-motion: no-preference) {
+    .site-opening > .site-band-content > * {
+      animation: site-enter var(--slurp-duration-signature) var(--slurp-ease-settle) both;
+    }
+
+    .site-opening > .site-band-content > :nth-child(3) {
+      animation-delay: 80ms;
+    }
+
+    .site-opening > .site-band-content > :nth-child(4) {
+      animation-delay: 130ms;
+    }
+
+    .site-live > .site-panel {
+      animation: site-enter-panel var(--slurp-duration-signature) var(--slurp-ease-settle) 180ms
+        backwards;
     }
   }
 }
@@ -869,7 +1531,7 @@
     align-items: center;
     gap: var(--slurp-space-1);
     margin-inline-end: auto;
-    padding: 3px var(--slurp-space-2);
+    padding: 3px 7px 3px var(--slurp-space-2);
   }
 
   .site-brand-link {
@@ -946,141 +1608,69 @@
   }
 }
 
-/* Home hero: a small Slurp interface (tiles and a Dock) where the signature transition plays by itself. */
+/* Creative entrances: the library's Rise watches the scroll; these give its first state other shapes (data-effect). */
 @layer site {
-  .site-hero-motion {
-    position: relative;
-    margin: 0;
-    padding: var(--slurp-space-5);
+  .slurp-rise[data-armed]:not([data-in])[data-effect='scale'] {
+    transform: translateY(28px) scale(0.94);
   }
 
-  .site-hero-stage {
-    display: flex;
-    flex-direction: column;
-    gap: var(--slurp-space-5);
+  .slurp-rise[data-armed]:not([data-in])[data-effect='left'] {
+    transform: translateX(-48px);
   }
 
-  .site-hero-tiles {
-    display: grid;
-    grid-template-columns: 1.3fr 1fr 1fr;
-    grid-template-rows: repeat(2, minmax(120px, auto));
-    gap: var(--slurp-space-3);
+  .slurp-rise[data-armed]:not([data-in])[data-effect='right'] {
+    transform: translateX(48px);
   }
 
-  .site-hero-tile {
-    display: flex;
-    align-items: flex-end;
-    padding: var(--slurp-space-4);
-    border-radius: var(--slurp-radius-tile);
-    background: var(--slurp-accent);
-    color: var(--slurp-on-accent);
-    font: var(--slurp-font-title-s);
-    letter-spacing: var(--slurp-font-title-s-tracking);
+  .slurp-rise[data-armed]:not([data-in])[data-effect='pop'] {
+    transform: scale(0.82);
   }
 
-  .site-hero-tile:first-child {
-    grid-row: span 2;
+  .slurp-rise[data-armed]:not([data-in])[data-effect='tilt'] {
+    transform: translateY(32px) rotate(-3deg);
   }
 
-  .site-hero-tile[data-hidden] {
-    visibility: hidden;
+  /*
+   * A title wiped in from the top, like a curtain going up. The clip is on the child: a clipped element is not seen by
+   * the observer, so the Rise itself stays whole and only what it holds is hidden.
+   */
+  .slurp-rise[data-armed]:not([data-in])[data-effect='curtain'] {
+    opacity: 1;
+    transform: none;
   }
 
-  /* The Dock in miniature: back, the crumb the sections land on, the search. */
-  .site-hero-dock {
-    display: flex;
-    align-items: center;
-    gap: var(--slurp-space-2);
-    padding: var(--slurp-space-2);
-    border: 1px solid var(--slurp-line);
-    border-radius: var(--slurp-radius-full);
-    background: var(--slurp-surface-dock);
+  .slurp-rise[data-armed]:not([data-in])[data-effect='curtain'] > * {
+    clip-path: inset(0 0 100% 0);
   }
 
-  .site-hero-back {
-    display: inline-grid;
-    flex-shrink: 0;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: var(--slurp-radius-full);
-    background: var(--slurp-surface-2);
-    color: var(--slurp-fg);
+  .slurp-rise[data-armed][data-in][data-effect='curtain'] > * {
+    clip-path: inset(-12% -2% -12% -2%);
+    transition: clip-path var(--slurp-duration-signature) var(--slurp-ease-settle)
+      var(--slurp-rise-delay, 0s);
   }
 
-  .site-hero-crumb {
-    display: inline-flex;
-    align-items: center;
-    min-height: 40px;
-    padding: 0 var(--slurp-space-5);
-    border-radius: var(--slurp-radius-full);
-    background: var(--slurp-accent);
-    color: var(--slurp-on-accent);
-    font: var(--slurp-font-label);
-    letter-spacing: var(--slurp-font-label-tracking);
-    white-space: nowrap;
-  }
-
-  .site-hero-crumb[data-empty] {
-    background: var(--slurp-surface-2);
-    color: var(--slurp-muted);
-  }
-
-  .site-hero-search {
-    display: inline-flex;
-    flex: 1;
-    align-items: center;
-    gap: var(--slurp-space-2);
-    min-width: 0;
-    padding: 0 var(--slurp-space-3);
-    color: var(--slurp-muted);
-    font: var(--slurp-font-body-s);
-  }
-
-  .site-hero-pause {
-    position: absolute;
-    top: var(--slurp-space-2);
-    right: var(--slurp-space-2);
-  }
-
-  @media (max-width: 640px) {
-    .site-hero-tiles {
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: none;
-      grid-auto-rows: 88px;
-    }
-
-    .site-hero-tile:first-child {
-      grid-row: auto;
-      grid-column: span 2;
+  @keyframes site-enter {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
     }
   }
-}
 
-/* Hero facts: one line of plain facts under the lead. */
-@layer site {
-  .site-facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--slurp-space-2) var(--slurp-space-5);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font: var(--slurp-font-label);
-    letter-spacing: var(--slurp-font-label-tracking);
+  @keyframes site-enter-panel {
+    from {
+      opacity: 0;
+      transform: translateY(32px) scale(0.96);
+    }
   }
 
-  .site-facts li {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--slurp-space-2);
-  }
+  @media (prefers-reduced-motion: reduce) {
+    .slurp-rise[data-armed]:not([data-in])[data-effect] {
+      transform: none;
+    }
 
-  .site-facts li::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: var(--slurp-radius-full);
-    background: var(--slurp-accent-ink);
+    .slurp-rise[data-armed][data-effect='curtain'] > * {
+      clip-path: none;
+      transition: none;
+    }
   }
 }
