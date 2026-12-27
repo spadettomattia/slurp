@@ -8,9 +8,8 @@ export default function Basic() {
           key={name}
           href="#scheda"
           title={`Scheda ${name}`}
-          description="Serie 1"
-          value={`${59 + i * 70} €`}
-          valuePrefix="da"
+          description="Descrizione breve"
+          value={8 + i * 4}
           color="#ef1cac"
         />
       ))}

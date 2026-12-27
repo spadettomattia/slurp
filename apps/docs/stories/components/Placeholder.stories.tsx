@@ -6,7 +6,9 @@ const meta = {
   component: Placeholder,
   tags: ['autodocs'],
   args: { shape: 'capsule', width: 240 },
-  argTypes: { shape: { control: 'inline-radio', options: ['circle', 'capsule', 'square'] } },
+  argTypes: {
+    shape: { control: 'inline-radio', options: ['circle', 'capsule', 'square', 'card'] },
+  },
   parameters: {
     slurp: {
       a11y: [
@@ -22,6 +24,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+export const Card: Story = {
+  name: 'Card in arrivo',
+  args: { shape: 'card', width: 240 },
+};
 
 export const Scheda: Story = {
   name: 'Scheda in caricamento',

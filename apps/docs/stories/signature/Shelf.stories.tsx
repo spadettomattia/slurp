@@ -7,15 +7,14 @@ const meta = {
   tags: ['autodocs'],
   render: (args) => (
     <Shelf {...args}>
-      {['Lumen', 'Orbis', 'Nadir', 'Vela'].map((brand, i) => (
+      {['Raccolta', 'Appunti', 'Idee', 'Forme'].map((title, i) => (
         <Card
-          key={brand}
-          href="#prodotto"
-          title={`${brand} Cuffie ${i + 1}`}
-          description={brand}
-          value={`${59 + i * 70} €`}
-          valuePrefix="da"
-          badge={i === 2 ? 'Usato' : undefined}
+          key={title}
+          href="#scheda"
+          title={title}
+          description="Descrizione breve"
+          value={8 + i * 4}
+          badge={i === 2 ? 'Nuovo' : undefined}
           color="#ef1cac"
         />
       ))}

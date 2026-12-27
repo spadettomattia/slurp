@@ -5,11 +5,10 @@ export default function Basic() {
     <div style={{ width: 260 }}>
       <Card
         href="#scheda"
-        title="Cuffie senza fili"
-        description="Serie 1"
-        value="59 €"
-        valuePrefix="da"
-        badge="Novità"
+        title="Titolo della scheda"
+        description="Descrizione breve"
+        value="24"
+        badge="Nuovo"
         color="#ef1cac"
       />
     </div>

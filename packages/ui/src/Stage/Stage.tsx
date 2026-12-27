@@ -2,6 +2,7 @@ import { cx } from '@slurp-ui/utils';
 import type { CSSProperties, ElementType } from 'react';
 
 import { useAnimationRoot } from '../internal/animation';
+import { Cells } from '../internal/cells';
 import { useCss, useThemeProps } from '../internal/styled';
 import type { PolymorphicProps } from '../lib/polymorphic';
 
@@ -13,8 +14,8 @@ export interface StageOwnProps {
 export type StageProps<E extends ElementType = 'div'> = PolymorphicProps<E, StageOwnProps>;
 
 /**
- * Stage for any media: a tinted surface with one soft round glow (breathing slowly) and one smooth ring. Photos and
- * placeholder shapes sit on it; round geometry only.
+ * Stage for any media: a tinted surface with still, fused cells behind it. The cells are bold when the stage is empty
+ * and soft behind content, so what sits on it stays readable.
  */
 export function Stage<E extends ElementType = 'div'>(props: StageProps<E>) {
   const { as, css, className, color, style, children, ...rest } = useThemeProps(
@@ -32,8 +33,9 @@ export function Stage<E extends ElementType = 'div'>(props: StageProps<E>) {
         style={{ ...(color ? { '--slurp-stage-color': color } : null), ...style } as CSSProperties}
         {...root}
       >
-        <span className="slurp-stage-glow" aria-hidden="true" />
-        <span className="slurp-stage-ring" aria-hidden="true" />
+        <span className="slurp-stage-cells" data-soft={children != null || undefined}>
+          <Cells seed={color ?? 'stage'} />
+        </span>
         {children}
       </Root>
     </>

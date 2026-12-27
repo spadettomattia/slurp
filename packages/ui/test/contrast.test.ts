@@ -55,6 +55,15 @@ describe.each(cases)('$name · $theme', ({ accent, theme }) => {
     ).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('text on the cells of Card, Tile and Stage ≥ 4.5:1', () => {
+    const base = pick(color['surface-2'], theme);
+    const text = mix(accent, base, 0.16);
+    expect(contrast(pick(color.fg, theme), text)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(pick(color.muted, theme), text)).toBeGreaterThanOrEqual(4.5);
+    // Content of a Stage sits on its soft cells, up to 34%.
+    expect(contrast(pick(color.fg, theme), mix(accent, base, 0.34))).toBeGreaterThanOrEqual(4.5);
+  });
+
   it.each(Object.keys(g).filter((n) => n !== 'accent-soft'))(
     'boundaries and focus ≥ 3:1 on %s',
     (ground) => {

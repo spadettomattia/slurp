@@ -2,13 +2,13 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Bento, Tile } from '@slurp-ui/react';
 
 const SECTIONS = [
-  { id: 'phones', title: 'Smartphone', color: '#8b6fff', weight: 9, subtitle: '128 modelli' },
-  { id: 'laptops', title: 'Laptop', color: '#3d7bf7', weight: 6 },
-  { id: 'audio', title: 'Audio', color: '#ef1cac', weight: 7, badge: 'Novità' },
-  { id: 'home', title: 'Casa', color: '#16a34a', weight: 5 },
-  { id: 'games', title: 'Giochi', color: '#f97316', weight: 4 },
-  { id: 'photo', title: 'Foto', color: '#14b8a6', weight: 6 },
-  { id: 'sport', title: 'Sport', color: '#e29b03', weight: 3 },
+  { id: 'overview', title: 'Panoramica', color: '#8b6fff', weight: 9, subtitle: 'Otto voci' },
+  { id: 'projects', title: 'Progetti', color: '#3d7bf7', weight: 6 },
+  { id: 'notes', title: 'Appunti', color: '#ef1cac', weight: 7, badge: 'Novità' },
+  { id: 'ideas', title: 'Idee', color: '#16a34a', weight: 5 },
+  { id: 'tasks', title: 'Attività', color: '#f97316', weight: 4 },
+  { id: 'collections', title: 'Raccolte', color: '#14b8a6', weight: 6 },
+  { id: 'archive', title: 'Archivio', color: '#e29b03', weight: 3 },
 ];
 
 const meta = {

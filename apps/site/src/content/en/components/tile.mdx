@@ -2,7 +2,7 @@ import Basic from '@demos/tile/Basic.tsx?demo';
 
 # Tile
 
-The grid’s entry piece: a large title on a ground in the section’s colour, with a slowly moving blob.
+The grid’s entry piece: two cells in the section’s colour, one for the title and one for a drawing.
 
 <ApiLinks modules={['Tile']} />
 
@@ -14,7 +14,7 @@ The grid’s entry piece: a large title on a ground in the section’s colour, w
 
 ### A tile
 
-`color` tints the ground; `badge` adds a pill; `weight` (inside a `Bento`) decides the size. With `as` and `href` it becomes a link.
+`color` tints the two cells; `badge` adds a pill; the children (an illustration) replace the drawing; `weight` (inside a `Bento`) decides the size. With `as` and `href` it becomes a link.
 
 <Basic />
 
@@ -26,4 +26,4 @@ The grid’s entry piece: a large title on a ground in the section’s colour, w
 
 - A `<button>` (or a link with `as`): the name is title, subtitle and badge.
 - The text uses the theme’s `fg` and `muted`; with very dark or saturated colours check the contrast.
-- The blob uses only `transform` and stops with `prefers-reduced-motion`.
+- The drawing is decorative and still; the cells draw together on hover and on press, unless `prefers-reduced-motion` is on.

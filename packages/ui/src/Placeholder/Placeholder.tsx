@@ -6,11 +6,11 @@ import { useCss, useThemeProps } from '../internal/styled';
 import type { PolymorphicProps } from '../lib/polymorphic';
 
 export interface PlaceholderOwnProps {
-  /** Rounded shapes only: `circle`, `capsule` (default) or `square` (soft corners). */
-  shape?: 'circle' | 'capsule' | 'square';
+  /** Rounded shapes only: `circle`, `capsule` (default), `square` (soft corners) or `card` (the three cells of a Card). */
+  shape?: 'circle' | 'capsule' | 'square' | 'card';
   /** Number (px) or any CSS length. Default 100%. */
   width?: number | string;
-  /** Number (px) or any CSS length. Default 16px (the circle and the square follow the width). */
+  /** Number (px) or any CSS length. Default 16px (the circle, the square and the card follow the width). */
   height?: number | string;
 }
 
@@ -45,7 +45,15 @@ export function Placeholder<E extends ElementType = 'span'>(props: PlaceholderPr
         data-shape={shape}
         style={{ width: len(width), height: len(height), ...style } as CSSProperties}
         {...root}
-      />
+      >
+        {shape === 'card' ? (
+          <>
+            <span className="slurp-placeholder-cell" />
+            <span className="slurp-placeholder-cell" />
+            <span className="slurp-placeholder-cell" />
+          </>
+        ) : null}
+      </Root>
     </>
   );
 }

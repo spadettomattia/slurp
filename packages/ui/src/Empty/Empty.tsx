@@ -12,18 +12,32 @@ export interface EmptyOwnProps {
   description?: ReactNode;
   /** One action only ("Azzera filtri"). */
   action?: ReactNode;
-  /** A decorative illustration. */
+  /** A decorative illustration. Default: three cells that come together once; `null` for none. */
   media?: ReactNode;
 }
 
 export type EmptyProps<E extends ElementType = 'div'> = PolymorphicProps<E, EmptyOwnProps>;
 
+const CELLS = (
+  <span className="slurp-empty-cells">
+    <span />
+    <span />
+    <span />
+  </span>
+);
+
 /** Empty state: a message and a single way out. Announced politely when it appears (`role="status"`). */
 export function Empty<E extends ElementType = 'div'>(props: EmptyProps<E>) {
-  const { as, css, className, title, description, action, media, ...rest } = useThemeProps(
-    'Empty',
-    props as EmptyProps,
-  );
+  const {
+    as,
+    css,
+    className,
+    title,
+    description,
+    action,
+    media = CELLS,
+    ...rest
+  } = useThemeProps('Empty', props as EmptyProps);
   const Root = (as ?? 'div') as ElementType;
   const styled = useCss('Empty', 'root', css);
   const root = useAnimationRoot(rest);

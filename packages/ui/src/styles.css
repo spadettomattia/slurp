@@ -3,6 +3,7 @@
 
 @import '@slurp-ui/tokens/fonts.css';
 @import '@slurp-ui/tokens/tokens.css';
+@import './internal/cells.css';
 @import './AccentScope/AccentScope.css';
 @import './Avatar/Avatar.css';
 @import './Bento/Bento.css';

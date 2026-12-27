@@ -2,7 +2,7 @@ import Basic from '@demos/tile/Basic.tsx?demo';
 
 # Tile
 
-Il pezzo d’ingresso della griglia: un titolo grande su un fondo del colore della sezione, con una bolla che si muove piano.
+Il pezzo d’ingresso della griglia: due celle nel colore della sezione, una per il titolo e una per un disegno.
 
 <ApiLinks modules={['Tile']} />
 
@@ -14,7 +14,7 @@ Il pezzo d’ingresso della griglia: un titolo grande su un fondo del colore del
 
 ### Una tile
 
-`color` tinge il fondo; `badge` aggiunge una pillola; `weight` (dentro un `Bento`) decide la dimensione. Con `as` e `href` diventa un link.
+`color` tinge le due celle; `badge` aggiunge una pillola; i figli (un’illustrazione) prendono il posto del disegno; `weight` (dentro un `Bento`) decide la dimensione. Con `as` e `href` diventa un link.
 
 <Basic />
 
@@ -26,4 +26,4 @@ Il pezzo d’ingresso della griglia: un titolo grande su un fondo del colore del
 
 - Un `<button>` (o un link con `as`): il nome è titolo, sottotitolo e badge.
 - Il testo usa `fg` e `muted` del tema; con colori molto scuri o saturi controlla il contrasto.
-- La bolla usa solo `transform` e si ferma con `prefers-reduced-motion`.
+- Il disegno è decorativo e fermo; le celle si avvicinano in hover e alla pressione, salvo con `prefers-reduced-motion`.

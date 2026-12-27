@@ -15,8 +15,7 @@ const meta = {
   parameters: {
     slurp: {
       a11y: [
-        'Solo fondale: alone e anello sono decorativi e nascosti ai lettori di schermo; il contenuto (foto, Score) porta il significato.',
-        'L’alone respira lentamente e si ferma con `prefers-reduced-motion`.',
+        'Solo fondale: le celle sono decorative, ferme e nascoste ai lettori di schermo; il contenuto (foto, Score) porta il significato.',
       ],
     },
   },
@@ -26,3 +25,5 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+export const Vuoto: Story = { render: (args) => <Stage {...args} style={{ maxWidth: 520 }} /> };

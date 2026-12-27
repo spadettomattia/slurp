@@ -5,7 +5,7 @@ Slurp is a content-agnostic design system for interfaces that guide people throu
 - **Colour comes from content.** The interface has no fixed brand hue: any source colour becomes the accent through `vivid()` (OKLCH chroma ×1.6 within 0.17–0.26, lightness 0.64–0.74) and is applied with `AccentScope`. The `hue-*` tokens are ready-made presets; `hue-violet` is the default.
 - **Accessible by construction.** Every text pair is ≥ 4.5:1 and every control boundary, focus ring and meaningful mark ≥ 3:1, in both themes, for every `hue-*` and on the accent-tinted ground. States are never shown by colour alone.
 - **One place to navigate.** The `Dock` at the bottom carries the path as a breadcrumb — back button first, then each level — plus search and filters. Every crumb triggers the transition. Scrolling only scrolls: it never drives transitions or navigation.
-- **Floating and fluid.** Content sits on translucent `Surface`s; every corner is rounded; decorative shapes are slow drifting blobs (radial gradients moved only with `transform`, never blurred or reshaped per frame, so they cost no repaint); motion is spring-like and organic.
+- **Floating and fluid.** Content sits on translucent `Surface`s; every corner is rounded; decorative shapes are **cells**: soft squares that touch, fuse with concave joints and part, the same idea as the collapse / expand transition. They are still at rest and move only with `transform`. The page ground alone may carry slow drifting blobs (radial gradients); motion is spring-like and organic.
 
 ## Themes
 
@@ -26,10 +26,10 @@ Slurp is a content-agnostic design system for interfaces that guide people throu
 
 ## Composition
 
-- **Fewer boxes.** Prefer separate soft pieces over containers: a Card is one tinted surface with the media and the title/description pills inside (no frame around separate boxes); a detail page is a large `MediaStage`, a big title, a row of `Fact` pills, plain text sections and `ListRow`s — no panel around each section.
+- **Fewer boxes.** Prefer separate soft pieces over containers: a Card is three cells side by side in the tones of one colour — media, text, value or arrow — 6px apart, with no frame, pill or shadow around them; a Tile is two (text and drawing). On hover and press the cells draw together and read as one; a detail page is a large `MediaStage`, a big title, a row of `Fact` pills, plain text sections and `ListRow`s — no panel around each section.
 - **Phones.** The Dock keeps every piece readable: actions (search, filters) at the right end, earlier crumbs as icons so the current one shows its full name, gaps between crumbs never squeezed.
 - **One boundary per control group.** The Dock bar has the only edge; crumbs, search field and filter button are soft pieces inside it. Outlines are for standalone controls (chips, secondary buttons) that need a 3:1 boundary.
-- **Media stages** use simple round geometry: one glow, one thin ring, large radius; placeholder shapes are rounded (circle, capsule, soft square), never polygons.
+- **Cells, not circles.** Media stages, Cards, Tiles and empty states use crisp fused cells in flat tones of their colour (34% and 62% over `surface-2`, then the full colour): no glow, no ring, no gradient. Without media, the drawing comes from the title, so the same title always looks the same. Behind content only the soft tones are used. Placeholder shapes are rounded (circle, capsule, soft square) or the three cells of a Card, never polygons.
 
 ## Search
 

@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef, useRef, useState, type ComponentType } from 'react';
+import { createRef, useRef, useState, type ComponentType, type ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -28,6 +28,7 @@ import {
   Tile,
   useFindInPage,
 } from '../src';
+import { fuse, LAYOUTS } from '../src/internal/cells';
 import { expectNoAxeViolations } from './axe';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -146,6 +147,84 @@ describe('Tile, Card, Score, ListRow', () => {
     expect(screen.getByRole('link', { name: /Link/ }).textContent).toContain('da 1.239 €');
     expect(screen.getByRole('button', { name: 'Bottone' })).toBeDefined();
     expect(screen.getByText('Box').closest('.slurp-card')?.tagName).toBe('DIV');
+  });
+
+  it('Card has a value cell: the value, an arrow when it can be opened, nothing on a plain box', () => {
+    const { container } = render(
+      <>
+        <Card title="A" href="/a" value="24" valuePrefix="da" />
+        <Card title="B" href="/b" />
+        <Card title="C" />
+      </>,
+    );
+    const [a, b, c] = container.querySelectorAll('.slurp-card');
+    expect(a?.querySelector('.slurp-card-value')?.textContent).toBe('da 24');
+    expect(a?.querySelector('.slurp-card-value svg')).toBeNull();
+    expect(b?.querySelector('.slurp-card-value svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(c?.querySelector('.slurp-card-value')).toBeNull();
+    expect(c?.hasAttribute('data-action')).toBe(false);
+  });
+
+  it('Card and Tile draw cells from the title, always the same, and media takes their place', () => {
+    const cells = (ui: ReactElement) => {
+      const { container, unmount } = render(ui);
+      const html = container.querySelector('.slurp-cells')?.outerHTML;
+      unmount();
+      return html;
+    };
+    expect(cells(<Card title="Appunti" />)).toBeDefined();
+    expect(cells(<Card title="Appunti" />)).toBe(cells(<Tile title="Appunti" color="#8b6fff" />));
+    expect(cells(<Card title="Appunti" />)).not.toBe(cells(<Card title="Raccolta" />));
+    expect(cells(<Card title="Appunti" media={<img alt="" />} />)).toBeUndefined();
+    expect(
+      cells(
+        <Tile title="Appunti" color="#8b6fff">
+          <img alt="" />
+        </Tile>,
+      ),
+    ).toBeUndefined();
+  });
+
+  it('Card media is contained unless it should cover the cell', () => {
+    const { container } = render(
+      <>
+        <Card title="A" media={<img alt="" />} />
+        <Card title="B" media={<img alt="" />} mediaFit="cover" />
+      </>,
+    );
+    const art = [...container.querySelectorAll<HTMLElement>('.slurp-card-art')];
+    expect(art.map((e) => e.dataset.fit)).toEqual(['contain', 'cover']);
+  });
+
+  it('cells that share a side fuse into one outline with concave joints', () => {
+    // An L: two outer corners more than a square, one inner corner closed by a fillet.
+    expect(fuse([[0, 0]])).not.toContain('A');
+    expect(
+      fuse([
+        [0, 0],
+        [0, 1],
+        [1, 1],
+      ]).match(/A17 17/g),
+    ).toHaveLength(1);
+  });
+
+  it('every drawing keeps a concave joint at its centre, so no crop leaves a plain block', () => {
+    for (const [group] of LAYOUTS)
+      expect(group.filter(([x, y]) => x > 0 && x < 3 && y > 0 && y < 3)).toHaveLength(3);
+  });
+
+  it('Card value stays readable on any colour', () => {
+    const on = (color: string) => {
+      const { container, unmount } = render(<Card title="A" value="1" color={color} />);
+      const style = (container.querySelector('.slurp-card') as HTMLElement).style;
+      const vars = ['--slurp-card-on', '--slurp-card-fill'].map((v) => style.getPropertyValue(v));
+      unmount();
+      return vars;
+    };
+    expect(on('#1e3a8a')).toEqual(['#ffffff', '']);
+    expect(on('#ff0')).toEqual(['#111114', '']);
+    // Not a hex: the ink cannot be computed, so the fill turns soft.
+    expect(on('rgb(30, 58, 138)')).toEqual(['var(--slurp-fg)', 'var(--slurp-card-media)']);
   });
 
   it('Score has one decimal and says it all', () => {
@@ -469,6 +548,16 @@ describe('Settings and Filters', () => {
     );
     expect(screen.getByRole('status').textContent).toContain('Nessun risultato');
   });
+
+  it('Empty has a decorative illustration, replaced by media or removed with null', () => {
+    const { container, rerender } = render(<Empty title="Vuoto" />);
+    expect(container.querySelector('[aria-hidden="true"] .slurp-empty-cells')).not.toBeNull();
+    rerender(<Empty title="Vuoto" media={<svg />} />);
+    expect(container.querySelector('.slurp-empty-cells')).toBeNull();
+    expect(container.querySelector('.slurp-empty-media svg')).not.toBeNull();
+    rerender(<Empty title="Vuoto" media={null} />);
+    expect(container.querySelector('.slurp-empty-media')).toBeNull();
+  });
 });
 
 describe('Stage and Fact', () => {
@@ -476,7 +565,13 @@ describe('Stage and Fact', () => {
     const { container } = render(<Stage color="#ff0066">foto</Stage>);
     const stage = container.firstElementChild as HTMLElement;
     expect(stage.style.getPropertyValue('--slurp-stage-color')).toBe('#ff0066');
-    expect(stage.querySelectorAll('[aria-hidden="true"]')).toHaveLength(2);
+    expect(stage.querySelectorAll('[aria-hidden="true"]')).toHaveLength(1);
+    expect(stage.querySelector('.slurp-stage-cells')?.hasAttribute('data-soft')).toBe(true);
+  });
+
+  it('Stage without content shows the bold cells', () => {
+    const { container } = render(<Stage />);
+    expect(container.querySelector('.slurp-stage-cells')?.hasAttribute('data-soft')).toBe(false);
   });
 
   it('Fact shows label and value', () => {

@@ -1,108 +1,79 @@
 @layer slurp.components {
   .slurp-tile {
-    --slurp-tile-tint: 22%;
+    --slurp-tile-text: color-mix(in oklab, var(--slurp-tile-color) 16%, var(--slurp-surface-2));
+    --slurp-tile-media: color-mix(in oklab, var(--slurp-tile-color) 34%, var(--slurp-surface-2));
+    /* How far the two cells move toward each other; mirrored in right-to-left. */
+    --slurp-tile-pull: 3px;
     position: relative;
     box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    display: grid;
+    /* Two rows from the start: a container cannot change its own grid from its container query. Side by side, the cells
+       take both rows; stacked, the text takes the first and the drawing what is left. */
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 6px;
     width: 100%;
     height: 100%;
     min-height: 0;
-    padding: clamp(14px, 2vw, 26px);
-    overflow: hidden;
+    padding: 0;
     border: 0;
-    border-radius: clamp(26px, 3vw, 36px);
-    background: color-mix(
-      in oklab,
-      var(--slurp-tile-color) var(--slurp-tile-tint),
-      var(--slurp-surface-2)
-    );
+    border-radius: var(--slurp-radius-card);
+    background: none;
     color: var(--slurp-fg);
     font: var(--slurp-font-body);
     text-align: start;
     text-decoration: none;
     cursor: pointer;
     container-type: size;
-    transition: transform var(--slurp-duration-move) var(--slurp-ease-settle);
+    isolation: isolate;
+    transition: transform var(--slurp-duration-base) var(--slurp-ease-settle);
   }
 
-  :where([data-theme='dark']) .slurp-tile {
-    --slurp-tile-tint: 30%;
+  .slurp-tile:dir(rtl) {
+    --slurp-tile-pull: -3px;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :where(:root:not([data-theme='light'])) .slurp-tile {
-      --slurp-tile-tint: 30%;
-    }
-  }
-
-  :where([data-theme='light']) .slurp-tile {
-    --slurp-tile-tint: 22%;
-  }
-
-  /* Lift only where hover is real: after a tap the tile would stay raised. */
-  @media (hover: hover) and (pointer: fine) {
-    .slurp-tile:hover {
-      transform: translateY(-6px) scale(1.015);
-    }
-
-    .slurp-tile:hover .slurp-tile-media {
-      transform: translateY(-50%) scale(1.08) rotate(-5deg);
-    }
-  }
-
-  /* Quick press, softer release (the base transition). */
-  .slurp-tile:active {
-    transform: scale(0.97);
-    transition-duration: var(--slurp-duration-press);
+  /* What shows between the two cells while they are drawn together: they read as fused. */
+  .slurp-tile::before {
+    position: absolute;
+    z-index: -1;
+    inset: 3px;
+    border-radius: inherit;
+    background: var(--slurp-tile-media);
+    content: '';
+    opacity: 0;
+    transition: opacity var(--slurp-duration-quick);
   }
 
   .slurp-tile:focus-visible {
     outline: 2px solid var(--slurp-focus);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
 
-  /* A radial gradient (no blur filter) moved only with transform: it never repaints. */
+  .slurp-tile-text,
   .slurp-tile-blob {
-    position: absolute;
-    inset-inline-end: -25%;
-    bottom: -30%;
-    width: 95%;
-    height: 95%;
-    background: radial-gradient(
-      closest-side,
-      color-mix(in oklab, var(--slurp-tile-color) 70%, transparent),
-      transparent
-    );
-    opacity: 0.8;
-    pointer-events: none;
-    will-change: transform;
-    animation: slurp-drift 12s ease-in-out infinite;
-  }
-
-  @keyframes slurp-drift {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-    }
-
-    50% {
-      transform: translate3d(-6%, -4%, 0) scale(1.08) rotate(20deg);
-    }
+    position: relative;
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: var(--slurp-radius-sm);
+    transition: transform var(--slurp-duration-panel) var(--slurp-ease-settle);
   }
 
   .slurp-tile-text {
-    position: relative;
-    z-index: 1;
+    --slurp-tile-move: translateX(var(--slurp-tile-pull));
+    grid-area: 1 / 1 / 3 / 2;
     display: flex;
     flex-direction: column;
     gap: 4px;
-    max-width: 72%;
+    padding: clamp(14px, 6cqi, 26px);
+    border-start-start-radius: var(--slurp-radius-card);
+    border-end-start-radius: var(--slurp-radius-card);
+    background: var(--slurp-tile-text);
   }
 
   .slurp-tile-title {
-    font: 600 clamp(17px, 9cqi, 28px) / 1.2 var(--slurp-font-family-display);
+    font: 600 clamp(16px, 6.5cqi, 28px) / 1.2 var(--slurp-font-family-display);
     letter-spacing: -0.015em;
     /* A long word breaks with a hyphen where the page language allows it (lang on <html>), and only as a last resort
        anywhere. */
@@ -115,28 +86,40 @@
     font: var(--slurp-font-body-s);
   }
 
+  /* The second cell: the drawing, or the ground of the media. */
+  .slurp-tile-blob {
+    --slurp-tile-move: translateX(calc(-1 * var(--slurp-tile-pull)));
+    --slurp-cells-back: color-mix(in oklab, var(--slurp-tile-color) 62%, var(--slurp-surface-2));
+    --slurp-cells-group: var(--slurp-tile-color);
+    grid-area: 1 / 2 / 3 / 3;
+    border-start-end-radius: var(--slurp-radius-card);
+    border-end-end-radius: var(--slurp-radius-card);
+    background: var(--slurp-tile-media);
+    container-type: size;
+  }
+
   .slurp-tile-badge {
     position: relative;
     z-index: 1;
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    min-height: 30px;
-    padding: 0 var(--slurp-space-3);
-    border-radius: var(--slurp-radius-full);
-    background: var(--slurp-tile-color);
-    color: var(--slurp-tile-on);
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: start;
+    justify-self: end;
+    max-width: calc(100% - 20px);
+    margin: 10px;
+    padding: 7px var(--slurp-space-3);
+    border-radius: var(--slurp-radius-sm);
+    border-start-end-radius: 24px;
+    background: var(--slurp-surface-2);
+    color: var(--slurp-fg);
     font: var(--slurp-font-caption);
     font-weight: 600;
-    white-space: nowrap;
   }
 
   .slurp-tile-media {
-    position: absolute;
-    top: 50%;
-    inset-inline-end: 7cqi;
-    width: min(36cqi, 52cqh);
-    transform: translateY(-50%);
+    position: relative;
+    grid-area: 1 / 2 / 3 / 3;
+    place-self: center;
+    width: min(34cqi, 62cqh);
     transition: transform var(--slurp-duration-surface) var(--slurp-ease-settle);
   }
 
@@ -147,42 +130,98 @@
   }
 
   .slurp-tile[data-size='large'] .slurp-tile-media {
-    width: min(46cqi, 46cqh);
+    width: min(40cqi, 70cqh);
   }
 
-  @container (max-width: 240px) {
-    .slurp-tile-subtitle {
-      display: none;
-    }
-  }
-
-  @container (max-height: 150px) {
-    .slurp-tile-subtitle {
-      display: none;
+  /* Narrow or tall: the text above, the drawing below. */
+  @container (max-width: 240px) or (max-aspect-ratio: 1/1) {
+    .slurp-tile-text {
+      --slurp-tile-move: translateY(3px);
+      grid-area: 1 / 1 / 2 / -1;
+      border-start-end-radius: var(--slurp-radius-card);
+      border-end-start-radius: var(--slurp-radius-sm);
     }
 
+    .slurp-tile-blob,
+    .slurp-tile-badge,
     .slurp-tile-media {
-      width: min(30cqi, 44cqh);
+      grid-area: 2 / 1 / 3 / -1;
+    }
+
+    .slurp-tile-blob {
+      --slurp-tile-move: translateY(-3px);
+      border-start-end-radius: var(--slurp-radius-sm);
+      border-end-start-radius: var(--slurp-radius-card);
+    }
+
+    .slurp-tile-badge {
+      align-self: end;
+      justify-self: start;
+      border-start-end-radius: var(--slurp-radius-sm);
+      border-end-start-radius: 24px;
+    }
+
+    .slurp-tile-media,
+    .slurp-tile[data-size='large'] .slurp-tile-media {
+      width: min(60cqi, 42cqh);
+    }
+
+    /* The badge sits at the bottom: the media stays clear of it. */
+    .slurp-tile-badge ~ .slurp-tile-media {
+      margin-bottom: 34px;
+    }
+  }
+
+  @container (max-width: 240px) or (max-height: 150px) {
+    .slurp-tile-subtitle {
+      display: none;
+    }
+  }
+
+  /* The two cells draw together: on hover only where hover is real, on press everywhere. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .slurp-tile:hover::before {
+      opacity: 1;
+    }
+
+    .slurp-tile:hover :is(.slurp-tile-text, .slurp-tile-blob) {
+      transform: var(--slurp-tile-move);
+    }
+
+    .slurp-tile:hover .slurp-tile-media {
+      transform: scale(1.06);
+    }
+
+    .slurp-tile:hover .slurp-cells-loose {
+      transform: var(--slurp-cells-join);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Quick press, softer release (the base transition). */
+    .slurp-tile:active {
+      transform: scale(0.98);
+      transition-duration: var(--slurp-duration-press);
+    }
+
+    .slurp-tile:active::before {
+      opacity: 1;
+    }
+
+    .slurp-tile:active :is(.slurp-tile-text, .slurp-tile-blob) {
+      transform: var(--slurp-tile-move);
+    }
+
+    .slurp-tile:active .slurp-cells-loose {
+      transform: var(--slurp-cells-join);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .slurp-tile,
-    .slurp-tile-media {
+    .slurp-tile *,
+    .slurp-tile::before {
       transition-property: background-color, border-color, color, fill, opacity, box-shadow;
-    }
-
-    .slurp-tile-blob {
-      animation: none;
-    }
-
-    .slurp-tile:hover,
-    .slurp-tile:hover .slurp-tile-media {
-      transform: none;
-    }
-
-    .slurp-tile:hover .slurp-tile-media {
-      transform: translateY(-50%);
     }
   }
 }

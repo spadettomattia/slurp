@@ -2,7 +2,7 @@ import Basic from '@demos/card/Basic.tsx?demo';
 
 # Card
 
-A content card: an image or a ground in the colour, a title, a description and a value.
+A content card made of three cells in the tones of one colour: the media, the text and the value.
 
 <ApiLinks modules={['Card']} />
 
@@ -14,7 +14,7 @@ A content card: an image or a ground in the colour, a title, a description and a
 
 ### A card
 
-`href` makes it a link, `onClick` a button, with neither it is a container. `value` and `valuePrefix` write the figure (a price, a score).
+`href` makes it a link, `onClick` a button, with neither it is a container. `value` and `valuePrefix` write a figure in its own cell; without them, a card that opens shows an arrow. Without `media` the large cell draws a shape from the title. A photo fills its cell with `mediaFit="cover"`.
 
 <Basic />
 
@@ -25,5 +25,5 @@ A content card: an image or a ground in the colour, a title, a description and a
 ## Accessibility
 
 - The name is the text content: keep it short and without phrases like “learn more”.
-- The media is decorative; the text pills never cover it.
-- The hover lift exists only with a precise pointer: on touch it does not stay “stuck”.
+- The media is decorative; the text has its own cell and never covers it.
+- The cells draw together on hover only with a precise pointer, and on press everywhere; with `prefers-reduced-motion` they stay still.

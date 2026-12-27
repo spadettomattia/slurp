@@ -767,6 +767,11 @@ describe('Feedback', () => {
     const { container } = render(<Placeholder shape="circle" />);
     expect(container.firstElementChild?.getAttribute('aria-hidden')).toBe('true');
   });
+
+  it('Placeholder card has the three cells of a Card', () => {
+    const { container } = render(<Placeholder shape="card" />);
+    expect(container.querySelectorAll('.slurp-placeholder-cell')).toHaveLength(3);
+  });
 });
 
 describe('Display', () => {

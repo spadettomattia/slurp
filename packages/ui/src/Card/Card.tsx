@@ -1,24 +1,30 @@
+import { ArrowUpIcon } from '@slurp-ui/icons';
 import { cx } from '@slurp-ui/utils';
 import type { CSSProperties, ElementType, ReactNode } from 'react';
 
 import { useAnimationRoot } from '../internal/animation';
+import { Cells } from '../internal/cells';
 import { useCss, useParts, useThemeProps } from '../internal/styled';
 import { onColor } from '../lib/color';
 import type { PartsProps, PolymorphicProps } from '../lib/polymorphic';
 
-export interface CardOwnProps extends PartsProps<'media' | 'badge' | 'title' | 'description'> {
+export interface CardOwnProps extends PartsProps<
+  'media' | 'badge' | 'text' | 'title' | 'description' | 'value'
+> {
   title: ReactNode;
   description?: ReactNode;
-  /** A value shown strong in the description pill ("9.1", "24"). */
+  /** A value in its own cell ("9.1", "24"). Without it, a card that can be opened shows an arrow there. */
   value?: ReactNode;
-  /** Before the value ("da"). */
+  /** Small, above the value ("da"). */
   valuePrefix?: ReactNode;
-  /** Pill at the top right ("−15%"). */
+  /** Pill on the media cell ("−15%"). */
   badge?: ReactNode;
   /** Tint (any hex); default the accent. */
   color?: string;
-  /** The media in the middle (illustration, photo), decorative. */
+  /** The media of the large cell (illustration, photo), decorative. Without it, cells drawn from the title. */
   media?: ReactNode;
+  /** `contain` (default) centres the media whole, `cover` fills the cell with it (a photo). */
+  mediaFit?: 'contain' | 'cover';
   /** Renders a link. */
   href?: string;
 }
@@ -26,8 +32,9 @@ export interface CardOwnProps extends PartsProps<'media' | 'badge' | 'title' | '
 export type CardProps<E extends ElementType = 'a'> = PolymorphicProps<E, CardOwnProps>;
 
 /**
- * One tinted rounded surface (like a Tile): the media in the middle, the title and description pills inside at the
- * bottom left, never covering it. A link with `href`, a button with `onClick`.
+ * Three cells side by side, in the tones of one colour: the media, the text and the value (or an arrow). They draw
+ * together on hover and on press, and part when the card expands into its detail. A link with `href`, a button with
+ * `onClick`.
  */
 export function Card<E extends ElementType = 'a'>(props: CardProps<E>) {
   const {
@@ -41,6 +48,7 @@ export function Card<E extends ElementType = 'a'>(props: CardProps<E>) {
     badge,
     color,
     media,
+    mediaFit = 'contain',
     href,
     style,
     parts,
@@ -56,18 +64,27 @@ export function Card<E extends ElementType = 'a'>(props: CardProps<E>) {
     ...(color
       ? {
           '--slurp-card-color': color,
-          '--slurp-card-on': /^#[0-9a-f]{6}$/i.test(color) ? onColor(color) : 'var(--slurp-fg)',
+          // The ink of the value is known only for a hex colour: any other one gets a soft fill, readable with the text
+          // colour of the page.
+          ...(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(color)
+            ? { '--slurp-card-on': onColor(color) }
+            : {
+                '--slurp-card-on': 'var(--slurp-fg)',
+                '--slurp-card-fill': 'var(--slurp-card-media)',
+              }),
           '--slurp-animation-tint': color,
         }
       : null),
     ...style,
   } as CSSProperties;
+  const action = value != null || Root !== 'div';
   return (
     <>
       {styled.style}
       {partsStyle}
       <Root
         className={cx('slurp-card', styled.className, className)}
+        data-action={action || undefined}
         href={href}
         style={vars}
         {...(Root === 'button' ? { type: 'button' } : null)}
@@ -76,30 +93,41 @@ export function Card<E extends ElementType = 'a'>(props: CardProps<E>) {
         {part('media', 'span', {
           className: 'slurp-card-media',
           'aria-hidden': true,
+          children:
+            media != null ? (
+              <span className="slurp-card-art" data-fit={mediaFit}>
+                {media}
+              </span>
+            ) : (
+              <Cells seed={title} />
+            ),
+        })}
+        {badge != null && part('badge', 'span', { className: 'slurp-card-badge', children: badge })}
+        {part('text', 'span', {
+          className: 'slurp-card-text',
           children: (
             <>
-              <span className="slurp-stage-glow" />
-              <span className="slurp-stage-ring" />
-              {media != null && <span className="slurp-card-art">{media}</span>}
+              {part('title', 'span', { className: 'slurp-card-title', children: title })}
+              {description != null &&
+                part('description', 'span', {
+                  className: 'slurp-card-description',
+                  children: description,
+                })}
             </>
           ),
         })}
-        {badge != null && part('badge', 'span', { className: 'slurp-card-badge', children: badge })}
-        {part('title', 'span', { className: 'slurp-card-title', children: title })}
-        {(description != null || value != null) &&
-          part('description', 'span', {
-            className: 'slurp-card-description',
-            children: (
-              <>
-                {description != null && <span>{description}</span>}
-                {value != null && (
-                  <strong>
-                    {valuePrefix != null && <>{valuePrefix} </>}
-                    {value}
-                  </strong>
-                )}
-              </>
-            ),
+        {action &&
+          part('value', 'span', {
+            className: 'slurp-card-value',
+            children:
+              value != null ? (
+                <>
+                  {valuePrefix != null && <small>{valuePrefix} </small>}
+                  {value}
+                </>
+              ) : (
+                <ArrowUpIcon size={20} aria-hidden="true" />
+              ),
           })}
       </Root>
     </>

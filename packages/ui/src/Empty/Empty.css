@@ -32,4 +32,47 @@
   .slurp-empty-action {
     margin-top: var(--slurp-space-3);
   }
+
+  /* The default illustration: three cells that come together once, when the message appears. */
+  .slurp-empty-cells {
+    display: grid;
+    grid-template: 38px 38px / 50px 38px;
+    gap: 4px;
+  }
+
+  .slurp-empty-cells > span {
+    border-radius: 12px;
+    background: color-mix(in oklab, var(--slurp-accent) 62%, var(--slurp-surface-2));
+    animation: slurp-empty-join var(--slurp-duration-surface) var(--slurp-ease-settle) backwards;
+  }
+
+  .slurp-empty-cells > :nth-child(1) {
+    --slurp-empty-from: -30px, 8px;
+    grid-row: span 2;
+    background: color-mix(in oklab, var(--slurp-accent) 34%, var(--slurp-surface-2));
+  }
+
+  .slurp-empty-cells > :nth-child(2) {
+    --slurp-empty-from: 24px, -20px;
+    animation-delay: 60ms;
+  }
+
+  .slurp-empty-cells > :nth-child(3) {
+    --slurp-empty-from: 30px, 22px;
+    background: var(--slurp-accent);
+    animation-delay: 100ms;
+  }
+
+  @keyframes slurp-empty-join {
+    from {
+      opacity: 0;
+      transform: translate(var(--slurp-empty-from)) scale(0.8);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slurp-empty-cells > span {
+      animation: none;
+    }
+  }
 }

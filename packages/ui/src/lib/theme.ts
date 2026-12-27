@@ -165,7 +165,10 @@ export interface ThemeComponents {
   Rail: { props: RailProps; parts: 'root' };
   SkipLink: { props: SkipLinkProps; parts: 'root' };
   Bento: { props: BentoProps; parts: 'root' };
-  Card: { props: CardProps; parts: 'root' | 'media' | 'badge' | 'title' | 'description' };
+  Card: {
+    props: CardProps;
+    parts: 'root' | 'media' | 'badge' | 'text' | 'title' | 'description' | 'value';
+  };
   Dock: { props: DockProps; parts: 'root' };
   Empty: { props: EmptyProps; parts: 'root' };
   Fact: { props: FactProps; parts: 'root' };

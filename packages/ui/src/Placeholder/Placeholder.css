@@ -1,18 +1,27 @@
 @layer slurp.components {
   .slurp-placeholder {
+    --slurp-placeholder-fill: color-mix(in oklab, var(--slurp-accent) 24%, var(--slurp-surface-2));
+    position: relative;
     display: block;
     width: 100%;
     height: 16px;
+    overflow: hidden;
     border-radius: var(--slurp-radius-full);
-    background:
-      linear-gradient(
-          100deg,
-          transparent 30%,
-          color-mix(in oklab, var(--slurp-surface-2) 60%, transparent) 50%,
-          transparent 70%
-        )
-        0 0 / 250% 100% no-repeat,
-      color-mix(in oklab, var(--slurp-fg) 9%, transparent);
+    background: var(--slurp-placeholder-fill);
+  }
+
+  /* The light passes with transform only: it never repaints. */
+  .slurp-placeholder::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 20%,
+      color-mix(in oklab, var(--slurp-surface-2) 60%, transparent) 50%,
+      transparent 80%
+    );
+    content: '';
+    transform: translateX(-100%);
     animation: slurp-placeholder-shine 1.6s ease-in-out infinite;
   }
 
@@ -30,22 +39,33 @@
     border-radius: var(--slurp-radius-md);
   }
 
-  @keyframes slurp-placeholder-shine {
-    from {
-      background-position:
-        100% 0,
-        0 0;
-    }
+  .slurp-placeholder[data-shape='card'] {
+    display: grid;
+    grid-template: minmax(0, 1fr) 72px / minmax(0, 1fr) 72px;
+    gap: 6px;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    border-radius: var(--slurp-radius-card);
+    background: none;
+  }
 
+  .slurp-placeholder-cell {
+    border-radius: var(--slurp-radius-sm);
+    background: var(--slurp-placeholder-fill);
+  }
+
+  .slurp-placeholder-cell:first-child {
+    grid-column: 1 / -1;
+  }
+
+  @keyframes slurp-placeholder-shine {
     to {
-      background-position:
-        -50% 0,
-        0 0;
+      transform: translateX(100%);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .slurp-placeholder {
+    .slurp-placeholder::after {
       animation: none;
     }
   }

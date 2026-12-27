@@ -2,8 +2,8 @@ import { cx } from '@slurp-ui/utils';
 import type { CSSProperties, ElementType, ReactNode } from 'react';
 
 import { useAnimationRoot } from '../internal/animation';
+import { Cells } from '../internal/cells';
 import { useCss, useParts, useThemeProps } from '../internal/styled';
-import { onColor } from '../lib/color';
 import type { PartsProps, PolymorphicProps } from '../lib/polymorphic';
 
 export interface TileOwnProps extends PartsProps<
@@ -12,7 +12,7 @@ export interface TileOwnProps extends PartsProps<
   /** The section's name. */
   title: ReactNode;
   subtitle?: ReactNode;
-  /** Small pill at the top (a count, "Novità"). */
+  /** Small pill on the drawing (a count, "Novità"). */
   badge?: ReactNode;
   /** The section's colour: the tile is tinted by it (and a collapse saturates toward it). Any hex. */
   color: string;
@@ -27,8 +27,9 @@ export interface TileOwnProps extends PartsProps<
 export type TileProps<E extends ElementType = 'button'> = PolymorphicProps<E, TileOwnProps>;
 
 /**
- * A cell of the entry grid, tinted by its own colour, with a slow drifting blob (moved only with `transform`).
- * Text and media scale with the tile (container units).
+ * A cell of the entry grid, made of two: the text and the drawing (or the media), in the tones of its colour. They draw
+ * together on hover and on press. Side by side when the tile is wide, stacked when it is narrow or tall; text and media
+ * scale with the tile (container units).
  */
 export function Tile<E extends ElementType = 'button'>(props: TileProps<E>) {
   const {
@@ -54,7 +55,6 @@ export function Tile<E extends ElementType = 'button'>(props: TileProps<E>) {
   const root = useAnimationRoot(rest);
   const vars = {
     '--slurp-tile-color': color,
-    '--slurp-tile-on': /^#[0-9a-f]{6}$/i.test(color) ? onColor(color) : 'var(--slurp-fg)',
     '--slurp-animation-tint': color,
     ...style,
   } as CSSProperties;
@@ -69,7 +69,6 @@ export function Tile<E extends ElementType = 'button'>(props: TileProps<E>) {
         {...(Root === 'button' ? { type: 'button' } : null)}
         {...root}
       >
-        {part('blob', 'span', { className: 'slurp-tile-blob', 'aria-hidden': true })}
         {part('text', 'span', {
           className: 'slurp-tile-text',
           children: (
@@ -79,6 +78,11 @@ export function Tile<E extends ElementType = 'button'>(props: TileProps<E>) {
                 part('subtitle', 'span', { className: 'slurp-tile-subtitle', children: subtitle })}
             </>
           ),
+        })}
+        {part('blob', 'span', {
+          className: 'slurp-tile-blob',
+          'aria-hidden': true,
+          children: children == null ? <Cells seed={title} /> : null,
         })}
         {badge != null && part('badge', 'span', { className: 'slurp-tile-badge', children: badge })}
         {children != null &&

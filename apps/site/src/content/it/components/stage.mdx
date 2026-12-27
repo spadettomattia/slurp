@@ -2,7 +2,7 @@ import Basic from '@demos/stage/Basic.tsx?demo';
 
 # Stage
 
-Il fondale per un’immagine o un dato: un alone e un anello nel colore, dietro il contenuto.
+Il fondale per un’immagine o un dato: celle unite e ferme nel colore, dietro il contenuto.
 
 <ApiLinks modules={['Stage']} />
 
@@ -14,7 +14,7 @@ Il fondale per un’immagine o un dato: un alone e un anello nel colore, dietro 
 
 ### Con un punteggio
 
-`color` tinge alone e anello; il contenuto (una foto, uno `Score`) sta al centro.
+`color` tinge le celle, più tenui quando c’è un contenuto; il contenuto (una foto, uno `Score`) sta al centro.
 
 <Basic />
 
@@ -24,5 +24,5 @@ Il fondale per un’immagine o un dato: un alone e un anello nel colore, dietro 
 
 ## Accessibilità
 
-- Solo fondale: alone e anello sono decorativi e nascosti ai lettori di schermo; il contenuto porta il significato.
-- L’alone respira lentamente e si ferma con `prefers-reduced-motion`.
+- Solo fondale: le celle sono decorative e nascoste ai lettori di schermo; il contenuto porta il significato.
+- Niente si muove: una pagina lunga può contenerne molti.
